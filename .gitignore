@@ -1,0 +1,7 @@
+/vendor
+/node_modules
+/public/uploads
+/config/db.php
+.env
+.vscode
+.DS_Store
