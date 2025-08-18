@@ -6,5 +6,34 @@
  * @return string
  */
 function basePath($path = '') {
-    return dirname(__DIR__) . $path;
+    return __DIR__ . '/' . $path;
 }
+
+/**
+ * Load a view
+ * @param string $name
+ * @return void
+ */
+function loadView($name) {
+    $viewPath = basePath("views/{$name}.view.php");
+    if (file_exists($viewPath)) {
+        require $viewPath;
+    } else {
+        throw new Exception("View {$name} not found.");
+    }
+}
+
+/**
+ * Load a partial view
+ * @param string $name
+ * @return void
+ */
+function loadPartial($name) {
+    $partialPath = basePath("views/partials/{$name}.php");
+    if (file_exists($partialPath)) {
+        require $partialPath;
+    } else {
+        throw new Exception("Partial {$name} not found.");
+    }
+}
+
