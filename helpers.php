@@ -16,6 +16,11 @@ function basePath($path = '') {
  */
 function loadView($name) {
     $viewPath = basePath("views/{$name}.view.php");
+
+    /// Debugging
+    // inspectAndDie($viewPath);
+    // inspect($name);
+
     if (file_exists($viewPath)) {
         require $viewPath;
     } else {
@@ -37,3 +42,25 @@ function loadPartial($name) {
     }
 }
 
+/**
+ * Inspect a value
+ * 
+ * @param mixed $value
+ * @return void
+ */
+function inspect($value) {
+    echo '<pre>';
+    var_dump($value);
+    echo '</pre>';
+}
+
+/**
+ * Inspect a value and die
+ * 
+ * @param mixed $value
+ * @return void
+ */
+function inspectAndDie($value) {
+    inspect($value);
+    die();
+}
