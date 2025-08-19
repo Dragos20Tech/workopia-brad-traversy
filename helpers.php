@@ -12,14 +12,18 @@ function basePath($path = '') {
 /**
  * Load a view
  * @param string $name
+ * @param array $data
  * @return void
  */
-function loadView($name) {
+function loadView($name, $data = []) {
     $viewPath = basePath("views/{$name}.view.php");
 
     /// Debugging
     // inspectAndDie($viewPath);
     // inspect($name);
+
+    // Extract data variables for use in the view
+    extract($data);
 
     if (file_exists($viewPath)) {
         require $viewPath;
@@ -64,3 +68,14 @@ function inspectAndDie($value) {
     inspect($value);
     die();
 }
+
+/**
+ * Format salary
+ *
+ * @param float $amount
+ * @return string
+ */
+function formatSalary($amount) {
+    return '$' . number_format(floatval($amount), 2);
+}
+

@@ -18,7 +18,9 @@ class Database
         // Set PDO options for error handling, fetch mode, and prepared statements
         $options = [
             PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, // Throw exceptions on errors
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, // Fetch results as associative arrays
+            // Here you have 2 options. You either fetch results as objects or associative arrays. That's down to your preference.
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_OBJ, // Fetch results as objects
+            // PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, // Fetch results as associative arrays
             PDO::ATTR_EMULATE_PREPARES => false, // Use real prepared statements
         ];
 
