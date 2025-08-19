@@ -40,13 +40,19 @@ class Database
      * @return PDOStatement
      * @throws PDOException
      */
-    public function query(string $query)
+    public function query(string $query, array $params = [])
     {
         try {
             // Prepare the SQL query
             $stmt = $this->conn->prepare($query);
-            // Execute the prepared statement
-            $stmt->execute();
+
+            // Bind named params
+            foreach ($params as $key => $value) {
+                $stmt->bindValue($key, $value);
+            }
+
+            // Execute the prepared statement with parameters
+            $stmt->execute($params);
             return $stmt;
         } catch (PDOException $e) {
             // If execution fails, throw an exception with the error message

@@ -3,5 +3,6 @@
 $router->get('/', 'controllers/home.php');
 $router->get('/listings', 'controllers/listings/index.php');
 $router->get('/listings/create', 'controllers/listings/create.php');
+$router->get('/listing', 'controllers/listings/show.php');
 $router->get('/404', 'controllers/error/404.php');
 $router->get('/403', 'controllers/error/403.php');
