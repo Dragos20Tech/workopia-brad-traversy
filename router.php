@@ -4,6 +4,14 @@ class Router
 {
     protected $routes = [];
 
+    /**
+     * Register/add a new route
+     *
+     * @param string $method HTTP method, e.g. 'GET', 'POST', 'PUT', 'DELETE'
+     * @param string $uri    URI for the route, e.g. '/listings'
+     * @param string $controller
+     * @return void
+     */
     public function registerRoute($method, $uri, $controller)
     {
         $this->routes[$uri] = [

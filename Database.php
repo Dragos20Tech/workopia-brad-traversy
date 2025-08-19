@@ -1,20 +1,17 @@
 <?php
 
-class Database {
+class Database
+{
     public $conn;
 
-    /**
-     * Construct a new database object
-     *
-     * @param array $config Configuration options for the database connection
-     */
     /**
      * Database constructor.
      * Initializes a new PDO connection using the provided configuration.
      *
      * @param array $config Database connection settings (host, port, dbname, user, pass)
      */
-    public function __construct($config) {
+    public function __construct($config)
+    {
         // Build the DSN (Data Source Name) string for MySQL connection
         $dsn = "mysql:host={$config['host']};port={$config['port']};dbname={$config['dbname']};charset=utf8mb4";
 
@@ -24,7 +21,7 @@ class Database {
             PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, // Fetch results as associative arrays
             PDO::ATTR_EMULATE_PREPARES => false, // Use real prepared statements
         ];
-        
+
         try {
             // Attempt to create a new PDO connection with the given DSN and options
             $this->conn = new PDO($dsn, $config['user'], $config['pass'], $options);
@@ -35,9 +32,31 @@ class Database {
     }
 
     /**
+     * Query the database
+     * 
+     * @param string $query
+     * @return PDOStatement
+     * @throws PDOException
+     */
+    public function query(string $query)
+    {
+        try {
+            // Prepare the SQL query
+            $stmt = $this->conn->prepare($query);
+            // Execute the prepared statement
+            $stmt->execute();
+            return $stmt;
+        } catch (PDOException $e) {
+            // If execution fails, throw an exception with the error message
+            throw new PDOException("Query failed: " . $e->getMessage());
+        }
+    }
+
+    /**
      * Close the database connection by setting the PDO instance to null.
      */
-    public function close() {
+    public function close()
+    {
         $this->conn = null;
     }
 }
