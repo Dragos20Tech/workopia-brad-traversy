@@ -2,6 +2,7 @@
 
 namespace App\Controllers;
 
+use Error;
 use Framework\Database;
 
 class ListingController
@@ -50,9 +51,9 @@ class ListingController
      *
      * @return void
      */
-    public function show()
+    public function show($params)
     {
-        $id = $_GET['id'] ?? null;
+        $id = $params['id'] ?? null;
 
         // inspect($id);
 
@@ -63,6 +64,12 @@ class ListingController
 
         $listing = $this->db->query("SELECT * FROM listings WHERE id = :id", $params)->fetch();
         // ================= It's safer and prevents SQL injections =================
+
+        // Check if listing exists
+        if (!$listing) {
+            ErrorController::notFound('Listing not found');
+            return;
+        }
 
         loadView('listings/show', [
             'listing' => $listing
