@@ -8,6 +8,11 @@ class ListingController
 {
     protected $db;
 
+    /**
+     * Initializes the ListingController by setting up a database connection.
+     *
+     * @return void
+     */
     public function __construct()
     {
         // Initialize any required resources
@@ -15,6 +20,11 @@ class ListingController
         $this->db = new Database($config);
     }
 
+    /**
+     * Shows a list of all job listings
+     *
+     * @return void
+     */
     public function index()
     {
         $listings = $this->db->query("SELECT * FROM listings");
@@ -22,12 +32,24 @@ class ListingController
         loadView('listings/index', ['listings' => $listings]);
     }
 
+    /**
+     * Creates a new listing
+     *
+     * @return void
+     */
     public function create()
     {
         // Logic for creating a listing
         loadView('listings/create');
     }
 
+    /**
+     * Shows a single job listing by id
+     *
+     * @param int $id The id of the job listing to show
+     *
+     * @return void
+     */
     public function show()
     {
         $id = $_GET['id'] ?? null;

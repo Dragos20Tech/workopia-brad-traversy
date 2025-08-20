@@ -8,6 +8,11 @@ class HomeController
 {
     protected $db;
 
+    /**
+     * Initializes the HomeController by setting up a database connection.
+     *
+     * @return void
+     */
     public function __construct()
     {
         // Initialize any required resources
@@ -15,6 +20,11 @@ class HomeController
         $this->db = new Database($config);
     }
 
+    /**
+     * Shows the homepage with 6 job listings.
+     *
+     * @return void
+     */
     public function index()
     {
         $listings = $this->db->query("SELECT * FROM listings LIMIT 6")->fetchAll();
