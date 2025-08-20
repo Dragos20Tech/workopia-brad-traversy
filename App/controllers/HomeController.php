@@ -2,17 +2,23 @@
 
 namespace App\Controllers;
 
+use Framework\Database;
+
 class HomeController
 {
+    protected $db;
+
     public function __construct()
     {
-        // Constructor code here
-        // die();
+        // Initialize any required resources
+        $config = require basePath('App/config/db.php');
+        $this->db = new Database($config);
     }
 
     public function index()
     {
+        $listings = $this->db->query("SELECT * FROM listings LIMIT 6")->fetchAll();
         // Load the home view
-        loadView('home',);
+        loadView('home', ['listings' => $listings]);
     }
 }
