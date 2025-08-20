@@ -2,6 +2,8 @@
 
 namespace Framework;
 
+use App\Controllers\ErrorController;
+
 class Router
 {
     protected $routes = [];
@@ -75,20 +77,6 @@ class Router
     }
 
     /**
-     * Load error page
-     *
-     * @param int $httpCode
-     * @return void
-     */
-    public function loadErrorPage(int $httpCode = 404)
-    {
-        // If no route matched, load the appropriate error controller
-        http_response_code($httpCode);
-        loadView("error/{$httpCode}");
-        exit;
-    }
-
-    /**
      * Route the request
      *
      * @param string $method
@@ -109,14 +97,14 @@ class Router
                     if (method_exists($controllerInstance, $controllerMethod)) {
                         $controllerInstance->$controllerMethod();
                     } else {
-                        $this->loadErrorPage(404);
+                        ErrorController::notFound();
                     }
                 } else {
-                    $this->loadErrorPage(404);
+                    ErrorController::notFound();
                 }
                 return;
             }
         }
-        $this->loadErrorPage();
+        ErrorController::notFound();
     }
 }
