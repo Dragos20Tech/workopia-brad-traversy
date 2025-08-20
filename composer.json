@@ -1,0 +1,16 @@
+{
+    "name": "udemy-courses/workopia",
+    "description": "A job listing platform",
+    "authors": [
+        {
+            "name": "Dragos Petrescu",
+            "email": "dragospetrescu5@gmail.com"
+        }
+    ],
+    "autoload": {
+        "psr-4": {
+            "Framework\\": "Framework/",
+            "App\\": "App/"
+        }
+    }
+}
