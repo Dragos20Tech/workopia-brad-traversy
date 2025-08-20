@@ -1,5 +1,15 @@
 <?php
 
+namespace Framework;
+
+/**
+ * Imports the PDO (PHP Data Objects) class into the current namespace.
+ * 
+ * This allows the use of the PDO class for database interactions without needing to specify the full namespace.
+ */
+use PDO;
+use PDOException;
+
 class Database
 {
     public $conn;

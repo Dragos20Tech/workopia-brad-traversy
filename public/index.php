@@ -3,6 +3,8 @@
 require __DIR__ . '/../vendor/autoload.php';
 require '../helpers.php';
 
+use Framework\Router;
+
 /// =================== Custom Autoloader ===================
 // spl_autoload_register(function ($class) {
 //     $path = basePath("Framework/{$class}.php");

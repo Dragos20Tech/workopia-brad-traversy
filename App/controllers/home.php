@@ -1,5 +1,7 @@
 <?php
 
+use Framework\Database;
+
 $config = require basePath('App/config/db.php');
 $db = new Database($config);
 
