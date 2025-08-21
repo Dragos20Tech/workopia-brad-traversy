@@ -2,8 +2,15 @@
 
 namespace App\Controllers;
 
+/**
+ * Import necessary classes
+ * 
+ * These are PHP use statements, which import classes or namespaces 
+ * so you can reference them without their full namespace path.
+ */
 use Error;
 use Framework\Database;
+use Framework\Validation;
 
 class ListingController
 {

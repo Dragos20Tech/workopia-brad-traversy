@@ -147,6 +147,8 @@ class Router
                 return;
             }
 
+            /// ============================ OLDER VERSION ============================
+            
             // if ($route['uri'] === $uri && $route['method'] === $requestMethod) {
             //     // Extract controller and controller method
             //     $controller = 'App\\Controllers\\' . $route['controller'];
