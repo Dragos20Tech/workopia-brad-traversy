@@ -79,3 +79,14 @@ function formatSalary($amount) {
     return '$' . number_format(floatval($amount), 2);
 }
 
+
+/**
+ * 
+ * Sanitize user input
+ *
+ * @param string $dirty
+ * @return mixed
+ */
+function sanitize($dirty) {
+    return filter_var(trim($dirty), FILTER_SANITIZE_SPECIAL_CHARS);
+}

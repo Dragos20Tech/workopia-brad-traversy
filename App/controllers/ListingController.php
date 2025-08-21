@@ -52,6 +52,25 @@ class ListingController
     }
 
     /**
+     * Store data in DB
+     *
+     * @return void
+     */
+    public function store(){
+
+        // First layer of security 
+        $allowedFields = ['title', 'description', 'salary', 'requirements', 'benefits', 'company', 'address', 'city', 'state', 'phone', 'email'];
+
+        $newListingData = array_intersect_key($_POST, array_flip($allowedFields));
+
+        $newListingData['user_id'] = 1;
+
+        // Second layer of security
+        $newListingData = array_map('sanitize', $newListingData);
+
+    }
+
+    /**
      * Shows a single job listing by id
      *
      * @param int $id The id of the job listing to show
