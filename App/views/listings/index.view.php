@@ -22,15 +22,13 @@
                                 <strong>Location:</strong> <?= $listing->city ?>
                                 <!-- <span class="text-xs bg-blue-500 text-white rounded-full px-2 py-1 ml-2"><?= $listing->type ?? '' ?></span> -->
                             </li>
-                            <li class="mb-2">
-                                <strong>Tags:</strong>
-                                <?php
-                                $tags = is_array($listing->tags) ? $listing->tags : explode(',', $listing->tags);
-                                $tags = array_map('trim', $tags);
-                                $tags = array_map('ucfirst', $tags);
-                                echo '<span>' . implode('</span>, <span>', $tags) . '</span>';
-                                ?>
-                            </li>
+                            <?php if (!empty($listing->tags)): ?>
+                                <li class="mb-2">
+                                    <strong>Tags:</strong>
+                                    <?=
+                                        implode(', ', array_map('htmlspecialchars', explode(',', $listing->tags))) ?>
+                                </li>
+                            <?php endif; ?>
                         </ul>
                         <a href="/listing/<?= $listing->id ?>"
                             class="block w-full text-center px-5 py-2.5 shadow-sm rounded border text-base font-medium text-indigo-700 bg-indigo-100 hover:bg-indigo-200">

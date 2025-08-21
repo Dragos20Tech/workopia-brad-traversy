@@ -32,15 +32,13 @@
                     <!-- <span
                         class="text-xs bg-blue-500 text-white rounded-full px-2 py-1 ml-2"><?= $listing->is_remote ? 'Remote' : 'Local' ?></span> -->
                 </li>
-                <li class="mb-2">
-                    <strong>Tags:</strong>
-                    <?php
-                    $tags = is_array($listing->tags) ? $listing->tags : explode(',', $listing->tags);
-                    $tags = array_map('trim', $tags);
-                    $tags = array_map('ucfirst', $tags);
-                    echo '<span>' . implode('</span>, <span>', $tags) . '</span>';
-                    ?>
-                </li>
+                <?php if (!empty($listing->tags)): ?>
+                    <li class="mb-2">
+                        <strong>Tags:</strong>
+                        <?=
+                            implode(', ', array_map('htmlspecialchars', explode(',', $listing->tags))) ?>
+                    </li>
+                <?php endif; ?>
             </ul>
         </div>
     </div>

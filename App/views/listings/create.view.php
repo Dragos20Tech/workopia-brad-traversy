@@ -18,7 +18,7 @@
                 <?= $success ?>
             </div>
         <?php endif; ?>
-        <form method="POST" action="/listings">
+        <form method="POST" action="/listings/store">
             <h2 class="text-2xl font-bold mb-6 text-center text-gray-500">
                 Job Info
             </h2>
@@ -46,6 +46,11 @@
                 <input type="text" name="benefits" placeholder="Benefits"
                     class="w-full px-4 py-2 border rounded focus:outline-none"
                     value="<?= htmlspecialchars($listing['benefits'] ?? '') ?>" />
+            </div>
+            <div class="mb-4">
+                <input type="text" name="tags" placeholder="Tags"
+                    class="w-full px-4 py-2 border rounded focus:outline-none"
+                    value="<?= htmlspecialchars($listing['tags'] ?? '') ?>" />
             </div>
             <h2 class="text-2xl font-bold mb-6 text-center text-gray-500">
                 Company Info & Location

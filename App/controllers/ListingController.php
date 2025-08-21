@@ -56,8 +56,8 @@ class ListingController
      *
      * @return void
      */
-    public function store(){
-
+    public function store()
+    {
         // First layer of security 
         $allowedFields = ['title', 'description', 'salary', 'requirements', 'benefits', 'company', 'address', 'city', 'state', 'phone', 'email'];
 
@@ -83,6 +83,33 @@ class ListingController
             loadView('listings/create', ['errors' => $errors, 'listing' => $newListingData]);
             return;
         }
+
+        // Prepare the keys
+        $keys = [];
+        foreach ($newListingData as $key => $value) {
+            $keys[] = $key;
+        }
+        $keys = implode(', ', $keys);
+
+        // Prepare the values
+        $values = [];
+        foreach ($newListingData as $key => $value) {
+            // Convert empty string to null
+            if ($value === '') {
+                $newListingData[$key] = null;
+            }
+            $values[] = ':' . $key;
+        }
+        $values = implode(', ', $values);
+
+        // Prepare the query
+        $query = "INSERT INTO listings ({$keys}) VALUES ({$values})";
+
+        // Execute the query
+        $this->db->query($query, $newListingData);
+
+        // Redirect or show success message
+        redirect('/listings');
     }
 
     /**
