@@ -1,4 +1,6 @@
 <?php
+// Start the session
+session_start();
 // The PSR-4 Autoloader
 require __DIR__ . '/../vendor/autoload.php';
 require '../helpers.php';

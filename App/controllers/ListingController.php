@@ -108,6 +108,9 @@ class ListingController
         // Execute the query
         $this->db->query($query, $newListingData);
 
+        // Set flash success message
+        $_SESSION['success_message'] = 'Listing created successfully';
+
         // Redirect or show success message
         redirect('/listings');
     }
@@ -135,6 +138,7 @@ class ListingController
 
         // Check if listing exists
         if (!$listing) {
+            $_SESSION['error_message'] = 'Listing not found';
             ErrorController::notFound('Listing not found');
             return;
         }
@@ -155,12 +159,17 @@ class ListingController
         $id = $params['id'] ?? null;
 
         if (!$id) {
+            // Set error message
+            $_SESSION['error_message'] = 'Listing not found';
             ErrorController::notFound('Listing not found');
             return;
         }
 
         // Delete the listing
         $this->db->query("DELETE FROM listings WHERE id = :id", ['id' => $id]);
+
+        // Set flash success message
+        $_SESSION['success_message'] = 'Listing deleted successfully';
 
         // Redirect or show success message
         redirect('/listings');
