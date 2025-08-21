@@ -68,6 +68,21 @@ class ListingController
         // Second layer of security
         $newListingData = array_map('sanitize', $newListingData);
 
+        // Validate required fields
+        $requiredFields = ['title', 'description', 'email', 'city', 'state'];
+
+        $errors = [];
+        foreach ($requiredFields as $field) {
+            if (empty($newListingData[$field]) || !Validation::validateString($newListingData[$field])) {
+                $errors[$field] = ucfirst($field) . " is required.";
+            }
+        }
+
+        if (!empty($errors)) {
+            // If there are validation errors, load the create view with errors
+            loadView('listings/create', ['errors' => $errors, 'listing' => $newListingData]);
+            return;
+        }
     }
 
     /**
