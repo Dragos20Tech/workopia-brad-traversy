@@ -116,6 +116,106 @@ class ListingController
     }
 
     /**
+     * Edit an existing listing
+     * 
+     * @return void
+     */
+    public function edit($params)
+    {
+        $id = $params['id'] ?? null;
+
+        if (!$id) {
+            // Set error message
+            $_SESSION['error_message'] = 'Listing not found';
+            ErrorController::notFound('Listing not found');
+            return;
+        }
+
+        // Fetch the listing from the database
+        $listing = $this->db->query("SELECT * FROM listings WHERE id = :id", ['id' => $id])->fetch();
+
+        // Check if listing exists
+        if (!$listing) {
+            $_SESSION['error_message'] = 'Listing not found';
+            ErrorController::notFound('Listing not found');
+            return;
+        }
+
+        loadView('listings/edit', ['listing' => $listing]);
+    }
+
+    /**
+     * Update a job listing
+     *
+     * @return void
+     */
+    public function update($params){
+        $id = $params['id'] ?? null;
+
+        if (!$id) {
+            // Set error message
+            ErrorController::notFound('Listing not found');
+            return;
+        }
+
+        // Fetch the listing from the database
+        $listing = $this->db->query("SELECT * FROM listings WHERE id = :id", ['id' => $id])->fetch();
+
+        // Check if listing exists
+        if (!$listing) {
+            ErrorController::notFound('Listing not found');
+            return;
+        }
+
+        $allowedFields = ['title', 'description', 'salary', 'requirements', 'benefits', 'company', 'address', 'city', 'state', 'phone', 'email'];
+
+        $updateValues = array_intersect_key($_POST, array_flip($allowedFields));
+
+        // Sanitize the data
+        $updateValues = array_map('sanitize', $updateValues);
+
+        // Required fields
+        $requiredFields = ['title', 'description', 'salary', 'company', 'email'];
+
+        $errors = [];
+        foreach ($requiredFields as $field) {
+            if (empty($updateValues[$field])) {
+                $errors[$field] = ucfirst($field) . ' is required';
+            }
+        }
+
+        // If there are validation errors, load the edit view with errors
+        if (!empty($errors)) {
+            loadView('listings/edit', ['errors' => $errors, 'listing' => $listing]);
+            return;
+        }
+
+        // Prepare the SET clause for the update query
+        $setClause = [];
+        foreach ($updateValues as $field => $value) {
+            // Bind the value to the placeholder
+            $setClause[] = "{$field} = :{$field}"; // e.g. title = :title, description = :description
+        }
+        // Array to string conversion for the SQL query
+        $setClause = implode(', ', $setClause); // e.g. From [title = :title, description = :description] to "title = :title, description = :description"
+
+        // Prepare the query
+        $query = "UPDATE listings SET {$setClause} WHERE id = :id";
+
+        // Bind the id to the placeholder
+        $updateValues['id'] = $id;
+
+        // Execute the query
+        $this->db->query($query, $updateValues);
+
+        // Set flash success message
+        $_SESSION['success_message'] = 'Listing updated successfully';
+
+        // Redirect or show success message
+        redirect("/listings/{$id}");
+    }
+
+    /**
      * Shows a single job listing by id
      *
      * @param int $id The id of the job listing to show
