@@ -143,4 +143,26 @@ class ListingController
             'listing' => $listing
         ]);
     }
+
+    /**
+     * Deletes a job listing
+     *
+     * @param mixed $params
+     * @return void
+     */
+    public function destroy($params)
+    {
+        $id = $params['id'] ?? null;
+
+        if (!$id) {
+            ErrorController::notFound('Listing not found');
+            return;
+        }
+
+        // Delete the listing
+        $this->db->query("DELETE FROM listings WHERE id = :id", ['id' => $id]);
+
+        // Redirect or show success message
+        redirect('/listings');
+    }
 }

@@ -20,7 +20,10 @@ class Router
     {
         list($controller, $controllerMethod) = explode('@', $action);
 
-        $this->routes[$uri] = [
+        if (!isset($this->routes[$uri])) {
+            $this->routes[$uri] = [];
+        }
+        $this->routes[$uri][$method] = [
             'method' => $method,
             'uri' => $uri,
             'controllerMethod' => $controllerMethod,
@@ -85,13 +88,18 @@ class Router
     public function route(string $uri)
     {
         $requestMethod = $_SERVER['REQUEST_METHOD'];
-        
-        foreach ($this->routes as $route) {
 
+        // Check for _method input
+        if ($requestMethod === 'POST' && isset($_POST['_method'])) {
+            // Override the request method with the value of _method
+            $requestMethod = strtoupper($_POST['_method']);
+        }
+
+        foreach ($this->routes as $routeUri => $methods) {
             // Split the current URI into segments
             $uriSegments = explode('/', trim($uri, '/'));
             // Split the route URI into segments
-            $routeSegments = explode('/', trim($route['uri'], '/'));
+            $routeSegments = explode('/', trim($routeUri, '/'));
 
             $match = true;
 
@@ -101,13 +109,7 @@ class Router
                 continue;
             }
 
-            // Check if the request method matches
-            if (strtoupper($requestMethod) !== strtoupper($route['method'])) {
-                $match = false;
-                continue;
-            }
-
-            // Check if all segments match
+            // Check if all segments match (ignore method for now)
             foreach ($routeSegments as $index => $segment) {
                 if ($segment !== $uriSegments[$index] && !preg_match('/^{.+?}$/', $segment)) {
                     $match = false;
@@ -115,28 +117,32 @@ class Router
                 }
             }
 
-            // Check for the param and add to $params array
             if ($match) {
+                // Now check for the method
+                $requestMethod = $_SERVER['REQUEST_METHOD'];
+                if ($requestMethod === 'POST' && isset($_POST['_method'])) {
+                    $requestMethod = strtoupper($_POST['_method']);
+                }
+
+                if (!isset($methods[$requestMethod])) {
+                    continue;
+                }
+
+                // Check for the param and add to $params array
                 $params = [];
                 foreach ($routeSegments as $index => $segment) {
                     if (preg_match('/^{(.+?)}$/', $segment, $matches)) {
                         $params[$matches[1]] = $uriSegments[$index];
                     }
                 }
-            }
 
-            if ($match) {
-                // If we have a match, we can call the controller method
+                $route = $methods[$requestMethod];
                 $controller = 'App\\Controllers\\' . $route['controller'];
-                $controllerMethod = $route['controllerMethod']; // It can be index, create, update, show, etc.
+                $controllerMethod = $route['controllerMethod'];
 
-                // Check if the controller class exists
                 if (class_exists($controller)) {
                     $controllerInstance = new $controller();
                     if (method_exists($controllerInstance, $controllerMethod)) {
-                        // Since some methods require parameters, we pass them here
-                        // E.g : $controllerInstance->show($params) or $controllerInstance->update($params) where $params
-                        // array stores the ID of a certain listing
                         $controllerInstance->$controllerMethod($params);
                     } else {
                         ErrorController::notFound();
@@ -148,7 +154,7 @@ class Router
             }
 
             /// ============================ OLDER VERSION ============================
-            
+
             // if ($route['uri'] === $uri && $route['method'] === $requestMethod) {
             //     // Extract controller and controller method
             //     $controller = 'App\\Controllers\\' . $route['controller'];
