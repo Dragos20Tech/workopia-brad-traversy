@@ -3,6 +3,7 @@
 namespace Framework;
 
 use App\Controllers\ErrorController;
+use Framework\Middleware\Authorize;
 
 class Router
 {
@@ -14,9 +15,10 @@ class Router
      * @param string $method HTTP method, e.g. 'GET', 'POST', 'PUT', 'DELETE'
      * @param string $uri    URI for the route, e.g. '/listings'
      * @param string $action Action to be executed for the route
+     * @param array  $middleware Middleware to be applied to the route
      * @return void
      */
-    public function registerRoute($method, $uri, $action)
+    public function registerRoute($method, $uri, $action, array $middleware = [])
     {
         list($controller, $controllerMethod) = explode('@', $action);
 
@@ -27,7 +29,8 @@ class Router
             'method' => $method,
             'uri' => $uri,
             'controllerMethod' => $controllerMethod,
-            'controller' => $controller
+            'controller' => $controller,
+            'middleware' => $middleware
         ];
     }
 
@@ -38,9 +41,9 @@ class Router
      * @param string $controller
      * @return void
      */
-    public function get(string $uri, string $controller)
+    public function get(string $uri, string $controller, array $middleware = [])
     {
-        $this->registerRoute('GET', $uri, $controller);
+        $this->registerRoute('GET', $uri, $controller, $middleware);
     }
 
     /**
@@ -50,9 +53,9 @@ class Router
      * @param string $controller
      * @return void
      */
-    public function post(string $uri, string $controller)
+    public function post(string $uri, string $controller, array $middleware = [])
     {
-        $this->registerRoute('POST', $uri, $controller);
+        $this->registerRoute('POST', $uri, $controller, $middleware);
     }
 
     /**
@@ -62,9 +65,9 @@ class Router
      * @param string $controller
      * @return void
      */
-    public function put(string $uri, string $controller)
+    public function put(string $uri, string $controller, array $middleware = [])
     {
-        $this->registerRoute('PUT', $uri, $controller);
+        $this->registerRoute('PUT', $uri, $controller, $middleware);
     }
 
     /**
@@ -74,9 +77,9 @@ class Router
      * @param string $controller
      * @return void
      */
-    public function delete(string $uri, string $controller)
+    public function delete(string $uri, string $controller, array $middleware = [])
     {
-        $this->registerRoute('DELETE', $uri, $controller);
+        $this->registerRoute('DELETE', $uri, $controller, $middleware);
     }
 
     /**
@@ -137,6 +140,12 @@ class Router
                 }
 
                 $route = $methods[$requestMethod];
+
+                // Apply middleware
+                foreach ($route['middleware'] as $role) {
+                    (new Authorize())->handle($role);
+                }
+
                 $controller = 'App\\Controllers\\' . $route['controller'];
                 $controllerMethod = $route['controllerMethod'];
 
