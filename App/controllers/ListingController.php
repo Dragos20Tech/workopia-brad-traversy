@@ -140,7 +140,7 @@ class ListingController
             Session::setFlashMessage('error_message', 'Listing not found');
             return;
         }
-        
+
         // Authorization
         if (!Authorization::isOwner($listing->user_id)) {
             Session::setFlashMessage('error_message', 'You are not authorized to edit this listing');
@@ -298,5 +298,39 @@ class ListingController
 
         // Redirect or show success message
         redirect('/listings');
+    }
+
+    /**
+     * Searches for job listings by keywords/location
+     *
+     * @return void
+     */
+    public function search()
+    {
+        $keywords = isset($_GET['keywords']) ? trim($_GET['keywords']) : '';
+        $location = isset($_GET['location']) ? trim($_GET['location']) : '';
+
+        $query = "SELECT * FROM listings WHERE 
+        (title LIKE :keywords1 OR description LIKE :keywords2 OR tags LIKE :keywords3 OR company LIKE :keywords4)
+        AND (city LIKE :location1 OR state LIKE :location2)";
+
+        $queryParams = [
+            'keywords1' => '%' . $keywords . '%',
+            'keywords2' => '%' . $keywords . '%',
+            'keywords3' => '%' . $keywords . '%',
+            'keywords4' => '%' . $keywords . '%',
+            'location1' => '%' . $location . '%',
+            'location2' => '%' . $location . '%',
+        ];
+
+        $listings = $this->db->query($query, $queryParams)->fetchAll();
+
+        // inspectAndDie($listings);
+
+        loadView('listings/index', [
+            'listings' => $listings,
+            'keywords' => $keywords,
+            'location' => $location
+        ]);
     }
 }
