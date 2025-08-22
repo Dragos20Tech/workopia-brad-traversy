@@ -105,6 +105,33 @@ class AuthController
             ]]);
             return;
         }
+
+        // Check if email exists
+        $query = 'SELECT * FROM users WHERE email = :email';
+        $stmt = $this->db->query($query, [
+            ':email' => $data['email']
+        ]);
+        // Check for duplicate email
+        $duplicateEmail = $stmt->fetch(); 
+
+        if ($duplicateEmail) {
+            $errors['email'] = "Email is already registered.";
+            loadView('auth/register', ['errors' => $errors]);
+            return;
+        }
+
+        // Insert new user into the database
+        $query = 'INSERT INTO users (name, email, city, state, password) VALUES (:name, :email, :city, :state, :password)';
+        $this->db->query($query, [
+            ':name' => $data['name'],
+            ':email' => $data['email'],
+            ':city' => $data['city'],
+            ':state' => $data['state'],
+            ':password' => password_hash($data['password'], PASSWORD_DEFAULT)
+        ]);
+
+        // Redirect to login page
+        redirect('/');
     }
 
     /**
