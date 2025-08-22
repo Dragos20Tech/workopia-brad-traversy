@@ -140,6 +140,13 @@ class ListingController
             Session::setFlashMessage('error_message', 'Listing not found');
             return;
         }
+        
+        // Authorization
+        if (!Authorization::isOwner($listing->user_id)) {
+            Session::setFlashMessage('error_message', 'You are not authorized to edit this listing');
+            redirect("/listings/{$id}");
+            return;
+        }
 
         loadView('listings/edit', ['listing' => $listing]);
     }
@@ -159,8 +166,11 @@ class ListingController
             return;
         }
 
-        // Fetch the listing from the database
+        // Fetch the listing from the database (Fetches the listing as an object stdClass)
         $listing = $this->db->query("SELECT * FROM listings WHERE id = :id", ['id' => $id])->fetch();
+
+        // DEBUG to check out how the listing looks like
+        // inspectAndDie($listing);
 
         // Check if listing exists
         if (!$listing) {
@@ -188,6 +198,13 @@ class ListingController
         // If there are validation errors, load the edit view with errors
         if (!empty($errors)) {
             loadView('listings/edit', ['errors' => $errors, 'listing' => $listing]);
+            return;
+        }
+
+        // Authorization
+        if (!Authorization::isOwner($listing->user_id)) {
+            Session::setFlashMessage('error_message', 'You are not authorized to edit this listing');
+            redirect("/listings/{$id}");
             return;
         }
 
