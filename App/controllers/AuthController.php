@@ -44,6 +44,54 @@ class AuthController
     public function authenticate()
     {
         // Handle login form submission
+        $data = $_POST;
+
+        // inspectAndDie($data);
+
+        // Validation
+        if (Validation::validateEmail($data['email']) === false) {
+            $errors['email'] = "Invalid email address.";
+        }
+
+        if (Validation::validateString($data['password'], 6) === false) {
+            $errors['password'] = "Password must be at least 6 characters.";
+        }
+
+        // If validation fails, reload the login form with errors
+        if (!empty($errors)) {
+            loadView('auth/login', ['errors' => $errors, 'user' => [
+                'email' => $data['email'],
+            ]]);
+            return;
+        }
+
+        // Check user credentials
+        $query = 'SELECT * FROM users WHERE email = :email';
+        $stmt = $this->db->query($query, [
+            ':email' => $data['email']
+        ]);
+        $user = $stmt->fetch();
+
+        // var_dump($user);
+
+        // Check if password matches
+        if (!$user || !password_verify(trim($data['password']), $user->password)) {
+            $errors['credentials'] = "Incorrect credentials!";
+            loadView('auth/login', ['errors' => $errors]);
+            return;
+        }
+
+        // Set user ID in session
+        Session::set('user', [
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'city' => $user->city,
+            'state' => $user->state
+        ]);
+
+        // Redirect to dashboard
+        redirect('/');
     }
 
     /**
