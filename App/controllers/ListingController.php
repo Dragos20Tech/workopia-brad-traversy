@@ -10,6 +10,8 @@ namespace App\Controllers;
  */
 use Error;
 use Framework\Database;
+use Framework\Session;
+use Framework\Authorization;
 use Framework\Validation;
 
 class ListingController
@@ -35,7 +37,7 @@ class ListingController
      */
     public function index()
     {
-        $listings = $this->db->query("SELECT * FROM listings");
+        $listings = $this->db->query("SELECT * FROM listings ORDER BY created_at DESC");
         // Load the listings view
         loadView('listings/index', ['listings' => $listings]);
     }
@@ -63,7 +65,7 @@ class ListingController
 
         $newListingData = array_intersect_key($_POST, array_flip($allowedFields));
 
-        $newListingData['user_id'] = 1;
+        $newListingData['user_id'] = Session::get('user')['id'];
 
         // Second layer of security
         $newListingData = array_map('sanitize', $newListingData);
@@ -149,7 +151,8 @@ class ListingController
      *
      * @return void
      */
-    public function update($params){
+    public function update($params)
+    {
         $id = $params['id'] ?? null;
 
         if (!$id) {
@@ -262,6 +265,14 @@ class ListingController
             // Set error message
             $_SESSION['error_message'] = 'Listing not found';
             ErrorController::notFound('Listing not found');
+            return;
+        }
+
+        // Authorization
+        $listingUserId = $this->db->query("SELECT user_id FROM listings WHERE id = :id", ['id' => $id])->fetchColumn();
+        if (!Authorization::isOwner($listingUserId)) {
+            $_SESSION['error_message'] = 'You are not authorized to delete this listing';
+            redirect('/listings/' . $id);
             return;
         }
 
