@@ -111,7 +111,7 @@ class ListingController
         $this->db->query($query, $newListingData);
 
         // Set flash success message
-        $_SESSION['success_message'] = 'Listing created successfully';
+        Session::setFlashMessage('success_message', 'Listing created successfully');
 
         // Redirect or show success message
         redirect('/listings');
@@ -128,8 +128,7 @@ class ListingController
 
         if (!$id) {
             // Set error message
-            $_SESSION['error_message'] = 'Listing not found';
-            ErrorController::notFound('Listing not found');
+            Session::setFlashMessage('error_message', 'Listing not found');
             return;
         }
 
@@ -138,8 +137,7 @@ class ListingController
 
         // Check if listing exists
         if (!$listing) {
-            $_SESSION['error_message'] = 'Listing not found';
-            ErrorController::notFound('Listing not found');
+            Session::setFlashMessage('error_message', 'Listing not found');
             return;
         }
 
@@ -212,7 +210,7 @@ class ListingController
         $this->db->query($query, $updateValues);
 
         // Set flash success message
-        $_SESSION['success_message'] = 'Listing updated successfully';
+        Session::setFlashMessage('success_message', 'Listing updated successfully');
 
         // Redirect or show success message
         redirect("/listings/{$id}");
@@ -241,8 +239,7 @@ class ListingController
 
         // Check if listing exists
         if (!$listing) {
-            $_SESSION['error_message'] = 'Listing not found';
-            ErrorController::notFound('Listing not found');
+            Session::setFlashMessage('error_message', 'Listing not found');
             return;
         }
 
@@ -271,7 +268,7 @@ class ListingController
         // Authorization
         $listingUserId = $this->db->query("SELECT user_id FROM listings WHERE id = :id", ['id' => $id])->fetchColumn();
         if (!Authorization::isOwner($listingUserId)) {
-            $_SESSION['error_message'] = 'You are not authorized to delete this listing';
+            Session::setFlashMessage('error_message', 'You are not authorized to delete this listing');
             redirect('/listings/' . $id);
             return;
         }
@@ -280,7 +277,7 @@ class ListingController
         $this->db->query("DELETE FROM listings WHERE id = :id", ['id' => $id]);
 
         // Set flash success message
-        $_SESSION['success_message'] = 'Listing deleted successfully';
+        Session::setFlashMessage('success_message', 'Listing deleted successfully');
 
         // Redirect or show success message
         redirect('/listings');
