@@ -6,11 +6,7 @@
     <div class="bg-white p-8 rounded-lg shadow-md w-full md:w-600 mx-6">
         <h2 class="text-4xl text-center font-bold mb-4">Edit Job Listing</h2>
         <!-- Error message -->
-        <?php if (!empty($errors)): ?>
-            <div class="message bg-red-100 p-3 my-3">
-                <?= implode('<br>', $errors) ?>
-            </div>
-        <?php endif; ?>
+        <?= loadPartial('errors', ['errors' => $errors ?? []]) ?>
         <!-- Success message -->
         <?php if (!empty($success)): ?>
             <div class="message bg-green-100 p-3 my-3">
