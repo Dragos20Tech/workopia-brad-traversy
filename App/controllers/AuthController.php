@@ -4,6 +4,7 @@ namespace App\Controllers;
 
 use Framework\Database;
 use Framework\Validation;
+use Framework\Session;
 
 class AuthController
 {
@@ -128,6 +129,16 @@ class AuthController
             ':city' => $data['city'],
             ':state' => $data['state'],
             ':password' => password_hash($data['password'], PASSWORD_DEFAULT)
+        ]);
+
+        // Set user ID in session
+        $userId = $this->db->conn->lastInsertId();
+        Session::set('user', [
+            'id' => $userId,
+            'name' => $data['name'],
+            'email' => $data['email'],
+            'city' => $data['city'],
+            'state' => $data['state']
         ]);
 
         // Redirect to login page

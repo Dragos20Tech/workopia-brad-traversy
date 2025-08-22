@@ -1,11 +1,17 @@
 <?php
-// Start the session
-session_start();
 // The PSR-4 Autoloader
 require __DIR__ . '/../vendor/autoload.php';
+
+use Framework\Session;
+use Framework\Router;
+
+// Start the session
+Session::start();
+
 require '../helpers.php';
 
-use Framework\Router;
+// inspectAndDie(session_status());
+// Result : int(2) -> Session is activated
 
 /// =================== Custom Autoloader ===================
 // spl_autoload_register(function ($class) {
