@@ -18,7 +18,7 @@ This project is a job listing platform built by following Brad Traversy's instru
 ## Reflections
 
 - I wished to see models being created in a dedicated "Models" directory to fully adhere to the MVC architecture.
-- Maybe some diagrams or flowcharts would've been helpful in the learning process, in order to explain HOW the router works and HOW the MVC architecture works. However, there are videos on YT for MVC architecture already... 
+- Maybe some diagrams or flowcharts would've been helpful in the learning process, in order to explain HOW the router and HOW the MVC architecture work. However, there are videos on YT for MVC architecture already... 
 
 ## Credits
 
